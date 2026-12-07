@@ -32,6 +32,9 @@ inputs:
   labels:
     description: 'Labels to be added to the PR'
     required: false
+  commit_message:
+    description: 'Message for every commit the action makes. When empty, the first commit uses the title and a sync of an existing head branch uses "chore: Synced with source"'
+    required: false
 
 outputs:
   pr_number: # number of the created or reused pr
@@ -56,6 +59,7 @@ runs:
         INPUT_DESTINATION_HEAD_BRANCH: ${{ inputs.destination_head_branch }}
         INPUT_DESTINATION_BASE_BRANCH: ${{ inputs.destination_base_branch }}
         INPUT_LABELS: ${{ inputs.labels }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit_message }}
 branding:
   icon: 'git-commit'
   color: 'green'

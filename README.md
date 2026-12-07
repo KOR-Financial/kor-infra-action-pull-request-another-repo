@@ -34,6 +34,7 @@ This GitHub Action copies a folder from the current repository to a location in 
 * user_name: The GitHub username associated with the API token secret.
 * destination_base_branch: [optional] The branch into which you want your code merged. Default is `main`.
 * destination_head_branch: The branch to create to push the changes. Cannot be `master` or `main`.
+* commit_message: [optional] The message of every commit the action makes. It may span several lines, for example to add a `Co-authored-by:` trailer. When empty, the first commit uses `title` and a sync of an existing head branch uses `chore: Synced with source`. The pull request title is always `title`.
 
 ## ENV
 * API_TOKEN_GITHUB: You must create a personal access token in you account. Follow the link:
