@@ -15,11 +15,14 @@ setup() {
   mkdir -p "$BIN"
 
   # Fake git: `diff --cached --quiet` exits 1 (staged changes) unless
-  # FAKE_CHANGES=no; `push` fails when FAKE_PUSH=fail.
+  # FAKE_CHANGES=no; `commit --message <message>` writes the message to
+  # GIT_COMMIT_MESSAGE_LOG; `push` fails when FAKE_PUSH=fail.
+  export GIT_COMMIT_MESSAGE_LOG="${TESTTMP}/commit_message"
   cat > "$BIN/git" <<'FAKE_GIT'
 #!/usr/bin/env bash
 case "$1" in
   diff) [ "${FAKE_CHANGES:-yes}" = "yes" ] && exit 1 ;;
+  commit) printf '%s' "$3" > "$GIT_COMMIT_MESSAGE_LOG" ;;
   push)
     if [ "${FAKE_PUSH:-ok}" = "fail" ]; then
       echo " ! [remote rejected]     HEAD -> temp-branch-test (Internal Server Error)" >&2
@@ -76,4 +79,18 @@ call_as_condition() {
   run call_as_condition
   [ "$status" -eq 0 ]
   [[ "$output" == *"pull request step"* ]]
+}
+
+@test "commit_message replaces the given message and keeps its lines" {
+  export INPUT_COMMIT_MESSAGE=$'chore: Synced with Airtable\n\nCo-authored-by: Jane Doe <jane.doe@example.com>'
+  run commit_and_push "title"
+  [ "$(cat "$GIT_COMMIT_MESSAGE_LOG")" = "$INPUT_COMMIT_MESSAGE" ]
+}
+
+# The action passes an empty string, not an unset variable, when a caller
+# leaves commit_message out.
+@test "empty commit_message keeps the given message" {
+  export INPUT_COMMIT_MESSAGE=""
+  run commit_and_push "chore: Synced with source"
+  [ "$(cat "$GIT_COMMIT_MESSAGE_LOG")" = "chore: Synced with source" ]
 }

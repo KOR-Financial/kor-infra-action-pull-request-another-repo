@@ -162,12 +162,14 @@ copy_source_folders() {
   done
 }
 
-# Stages, commits and pushes the working tree. Commit message is the first
-# argument. Returns non-zero (without committing) when there is nothing to commit.
+# Stages, commits and pushes the working tree. The commit message is the
+# commit_message input when set, otherwise the first argument. Returns non-zero
+# (without committing) when there is nothing to commit.
 # Exits the action when a git step fails: callers run this as a condition
 # (`if commit_and_push`, `commit_and_push || true`), where bash ignores set -e,
 # so a returned failure would read as "nothing to commit" and skip the PR.
 commit_and_push() {
+  local default_commit_message="$1"
   echo "Adding git commit"
   git add . || exit
   if git diff --cached --quiet
@@ -175,7 +177,7 @@ commit_and_push() {
     echo "No changes detected"
     return 1
   fi
-  git commit --message "$1" || exit
+  git commit --message "${INPUT_COMMIT_MESSAGE:-$default_commit_message}" || exit
   echo "Pushing git commit"
   # Non-force push: a non-fast-forward (e.g. someone edited the PR branch by
   # hand) fails loudly instead of silently discarding their commits.
